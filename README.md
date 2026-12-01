@@ -3,9 +3,15 @@
 
 用尽手机一切对外可用IO通道，提升传输速度。
 
+支持读写文件权限批准，更安全可靠
+
+支持usb端随时拔掉，不影响WiFi通道正常传输，不用担心数据线松动
+
+优化传输开销，适配万兆无线网络
+
 USB2.0+WIFI6（千兆网口）可以跑到150MB/s（40+110MB/s）！
 
-USB2.0+WIFI6_5G:160mhz+WIFI6_2.4G:40mhz 可以跑到200+MB/s！
+USB2.0+WIFI6_5G:160mhz+WIFI6_2.4G:40mhz 可以跑到300+MB/s！
 
 ## 速度测试（USB2.0+WIFI6:GbE）
 
@@ -18,6 +24,8 @@ USB2.0+WIFI6_5G:160mhz+WIFI6_2.4G:40mhz 可以跑到200+MB/s！
 # 使用
 
 ## 模式
+
+
 
 IO服务的启动模式，可选正常、ROOT、ADB，依靠Shizuku启动。
 
@@ -46,13 +54,17 @@ USB_ADB的连接比较特殊，它是通过`adb forward tcp:<port> tcp:<port>`�
 
 ## 连接
 
-### 手机端
+### 手机端  支持两个手机端直接使用，无需设置
+
+打开软件，点击扫描，点击需要链接的设备，如需使用adb需要提前勾选
+
+上传下载文件需要对方批准避免被恶意使用
 
 插上数据线并连接WIFI，WIFI**需要与电脑处在同一局域网内**（推荐电脑使用网线直连路由器）
 
 USB_ADB的连接需要USB调试，请到开发者选项中打开，**如果你因各种原因不能使用ADB，可以改用USB网络共享代替ADB。**
 
-主界面选择好模式后点击按钮`启动服务器并等待连接`，状态显示“等待连接”后，电脑双击运行启动脚本`启动_ADB连接.bat`（或者你根据启动参数自己编写一个）。如果提示没有java，则需要[安装java运行环境](https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html)，安装过程不过多阐述，与我的世界安装java环境过程一致。ADB连接方式下，程序首先执行adb转发端口（USB通道），若电脑未授权USB调试，请点击手机上的“允许这台电脑进行调试”。端口转发完成后，启动电脑客户端，客户端先连接控制通道，然后从控制通道获取手机指定的传输通道网卡信息，然后电脑客户端连接到这些传输通道网卡，选择的线路都连接成功后，『传输文件』按钮亮起即可进行文件传输。
+
 
 |                        选择模式与网卡                        |                           电脑连接                           |
 | :----------------------------------------------------------: | :----------------------------------------------------------: |
@@ -60,59 +72,17 @@ USB_ADB的连接需要USB调试，请到开发者选项中打开，**如果你�
 
 ### 电脑客户端连接
 
-通道分为控制通道与传输通道，控制通道用于通知对方发送或接收文件、列出文件夹、创建文件夹等，传输通道用于传输文件。
+打开exe，点击开始扫描或者adb
 
-`-c` 参数指定的是控制通道的连接方式，为`adb`或IP地址，IP地址可填写任意一个手机的网卡IP。
 
-**参数说明**
-
-```
-Usage: HybirdFileXfer [OPTION]...
-	使用多 I/O 通道（如 USB 和 WiFi）加速从手机到电脑的文件传输。
-
-Mandatory arguments:
-	-c, --connect=ADDRESS	指定连接方式:
-				adb      = 使用 ADB 连接
-				IP_ADDR  = 使用网络直连 (如 192.168.1.114)
-	-s, --device=ID		指定 USB 设备 ID
-	-d, --dir=DIRECTORY	设置电脑接收目录 (默认: /)
-
-Other options:
-	-h, --help		显示此帮助信息
-	-v, --version		显示版本信息
-
-Examples:
-	HybirdFileXfer -c adb
-	HybirdFileXfer -c adb -s 2dd16815 -d C:\Users\Downloads
-	HybirdFileXfer -c 192.168.1.114 -d D:\Transfer\Files
-
-Report bugs to: <https://github.com/weixiansen574/HybirdFileXfer/issues>
-
-```
 
 **完整启动命令示例**
 
-```
-java -jar HybridFileXfer.jar -c adb
-java -jar HybridFileXfer.jar -c adb -s abcd1234
-java -jar HybridFileXfer.jar -c adb -d C:\Users\Administrator\Desktop\
-java -jar HybridFileXfer.jar -c 192.168.1.2
-```
-
-**电脑输出**
-
-```
-adb:5740
-USB_ADB : 5740 端口转发成功！
-正在连接 网卡名：USB_ADB 远程地址：127.0.0.1 绑定地址：null
-正在连接 网卡名：wlan1 远程地址：192.168.8.242 绑定地址：null
-正在连接 网卡名：wlan0 远程地址：192.168.8.146 绑定地址：null
-传输通道已全部连接完成
-```
+双击exe启动
 
 ### 技巧
 
-- 很多手机支持双WIFI加速，用上速度可以再增加！小米手机：WLAN => WLAN助理 => 智能多网加速 => 双WLAN加速，选择第二条不同频段的WIFI，可实现5Ghz+2.4Ghz加速！其他手机自行探索。**连上第二条WIFI后记得刷新下网卡列表**。
+- 很多手机支持双WIFI加速，用上速度可以再增加！小米手机：WLAN => WLAN助理 => 智能多网加速 => 双WLAN加速，选择第二条不同频段的WIFI，可实现5Ghz+2.4Ghz加速！其他手机自行探索。**连上第二条WIFI后在打开本软件**。
 
 - 如果你没有路由器，但电脑有无线网卡，可以手机打开热点给电脑或反过来操作，即可建立电脑与手机之间的无线局域网，进行文件传输
 
@@ -228,29 +198,11 @@ v1.2.0新增书签功能。
 
 具体请查看源码
 
-# 魔法
 
-禁止以任何形式在飞机杯社区（酷安）分享本软件，否则后果自负！
-
-![酷安真正的logo](飞机杯社区（迫真）.svg)
-
-![IMG_20241125_235527](IMG_20241125_235527.jpg)
-
-酷安斐济杯文章来源[https://mp.weixin.qq.com/s/gt8DiwC3kWmyzjLCze1TRg](https://mp.weixin.qq.com/s/gt8DiwC3kWmyzjLCze1TRg)
 
 # 赞助
 
-前赞助计划[2.5G-WIFI6 GL-MT6000 路由器](https://m.tb.cn/h.gcb0Q6flYgnOqrX?tk=ubRnWtrez83)，已通过大家的赞助+自己的费用购买到，谢谢大家的赞助！
-
-喜欢本软件可以赞助支持！
-
-请备注“赞助双轨快传-[你的github ID]”。所有赞助名单都将公布！
-
-若你想匿名赞助，请填写备注`赞助双轨快传`但不备注你的信息，**否则我无法判断收款码收款意图！将不会纳入赞助名单！**
-
-[查看赞助名单](./赞助名单.md)
-
-![1706328825823](1706328825823.jpg)
+未开通
 
 
 
